@@ -57,6 +57,9 @@ public partial class MainWindow : Window
             SetBrush("HeaderBrush", "#0F172A");
             SetBrush("CardBrush", "#1F2937");
             SetBrush("InputBrush", "#111827");
+            SetBrush("ControlBrush", "#F8FAFC");
+            SetBrush("ControlTextBrush", "#172033");
+            SetBrush("TableHeaderBrush", "#162033");
             SetBrush("AltRowBrush", "#182235");
             SetBrush("TextBrush", "#F8FAFC");
             SetBrush("MutedBrush", "#CBD5E1");
@@ -69,6 +72,9 @@ public partial class MainWindow : Window
             SetBrush("HeaderBrush", "#F8FAFC");
             SetBrush("CardBrush", "#FFFFFF");
             SetBrush("InputBrush", "#F8FAFC");
+            SetBrush("ControlBrush", "#F8FAFC");
+            SetBrush("ControlTextBrush", "#172033");
+            SetBrush("TableHeaderBrush", "#F8FAFC");
             SetBrush("AltRowBrush", "#F1F5F9");
             SetBrush("TextBrush", "#172033");
             SetBrush("MutedBrush", "#64748B");
