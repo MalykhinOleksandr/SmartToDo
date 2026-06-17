@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
@@ -20,6 +21,11 @@ public class MainViewModel : INotifyPropertyChanged
     private string _sortBy = "DueDate";
     private string _language = "uk";
     private string _theme = "Light";
+    private IReadOnlyList<OptionItem> _languageValues = [];
+    private IReadOnlyList<OptionItem> _themeValues = [];
+    private IReadOnlyList<OptionItem> _priorityFilterValues = [];
+    private IReadOnlyList<OptionItem> _statusFilterValues = [];
+    private IReadOnlyList<OptionItem> _sortValues = [];
 
     public MainViewModel()
     {
@@ -68,15 +74,55 @@ public class MainViewModel : INotifyPropertyChanged
 
     public Array StatusValues => Enum.GetValues(typeof(TodoStatus));
 
-    public ObservableCollection<OptionItem> LanguageValues { get; } = [];
+    public IReadOnlyList<OptionItem> LanguageValues
+    {
+        get => _languageValues;
+        private set
+        {
+            _languageValues = value;
+            OnPropertyChanged();
+        }
+    }
 
-    public ObservableCollection<OptionItem> ThemeValues { get; } = [];
+    public IReadOnlyList<OptionItem> ThemeValues
+    {
+        get => _themeValues;
+        private set
+        {
+            _themeValues = value;
+            OnPropertyChanged();
+        }
+    }
 
-    public ObservableCollection<OptionItem> PriorityFilterValues { get; } = [];
+    public IReadOnlyList<OptionItem> PriorityFilterValues
+    {
+        get => _priorityFilterValues;
+        private set
+        {
+            _priorityFilterValues = value;
+            OnPropertyChanged();
+        }
+    }
 
-    public ObservableCollection<OptionItem> StatusFilterValues { get; } = [];
+    public IReadOnlyList<OptionItem> StatusFilterValues
+    {
+        get => _statusFilterValues;
+        private set
+        {
+            _statusFilterValues = value;
+            OnPropertyChanged();
+        }
+    }
 
-    public ObservableCollection<OptionItem> SortValues { get; } = [];
+    public IReadOnlyList<OptionItem> SortValues
+    {
+        get => _sortValues;
+        private set
+        {
+            _sortValues = value;
+            OnPropertyChanged();
+        }
+    }
 
     public string AppTitle => T("To-Do List", "Список задач");
 
@@ -144,6 +190,11 @@ public class MainViewModel : INotifyPropertyChanged
         get => _statusFilter;
         set
         {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return;
+            }
+
             _statusFilter = value;
             OnPropertyChanged();
             TasksView.Refresh();
@@ -155,6 +206,11 @@ public class MainViewModel : INotifyPropertyChanged
         get => _priorityFilter;
         set
         {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return;
+            }
+
             _priorityFilter = value;
             OnPropertyChanged();
             TasksView.Refresh();
@@ -166,6 +222,11 @@ public class MainViewModel : INotifyPropertyChanged
         get => _sortBy;
         set
         {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return;
+            }
+
             _sortBy = value;
             OnPropertyChanged();
             ApplySorting();
@@ -177,7 +238,7 @@ public class MainViewModel : INotifyPropertyChanged
         get => _language;
         set
         {
-            if (_language == value)
+            if (string.IsNullOrWhiteSpace(value) || _language == value)
             {
                 return;
             }
@@ -194,13 +255,14 @@ public class MainViewModel : INotifyPropertyChanged
         get => _theme;
         set
         {
-            if (_theme == value)
+            if (string.IsNullOrWhiteSpace(value) || _theme == value)
             {
                 return;
             }
 
             _theme = value;
             OnPropertyChanged();
+            RefreshOptions();
             ThemeChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -314,31 +376,41 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void RefreshOptions()
     {
-        LanguageValues.Clear();
-        LanguageValues.Add(new OptionItem("uk", "Українська"));
-        LanguageValues.Add(new OptionItem("en", "English"));
+        LanguageValues =
+        [
+            new OptionItem("uk", "Українська"),
+            new OptionItem("en", "English")
+        ];
 
-        ThemeValues.Clear();
-        ThemeValues.Add(new OptionItem("Light", T("Light", "Світла")));
-        ThemeValues.Add(new OptionItem("Dark", T("Dark", "Темна")));
+        ThemeValues =
+        [
+            new OptionItem("Light", T("Light", "Світла")),
+            new OptionItem("Dark", T("Dark", "Темна"))
+        ];
 
-        PriorityFilterValues.Clear();
-        PriorityFilterValues.Add(new OptionItem("All", T("All priorities", "Усі пріоритети")));
-        PriorityFilterValues.Add(new OptionItem("Low", T("Low", "Низький")));
-        PriorityFilterValues.Add(new OptionItem("Medium", T("Medium", "Середній")));
-        PriorityFilterValues.Add(new OptionItem("High", T("High", "Високий")));
+        PriorityFilterValues =
+        [
+            new OptionItem("All", T("All priorities", "Усі пріоритети")),
+            new OptionItem("Low", T("Low", "Низький")),
+            new OptionItem("Medium", T("Medium", "Середній")),
+            new OptionItem("High", T("High", "Високий"))
+        ];
 
-        StatusFilterValues.Clear();
-        StatusFilterValues.Add(new OptionItem("All", T("All statuses", "Усі статуси")));
-        StatusFilterValues.Add(new OptionItem("Planned", T("Planned", "Заплановано")));
-        StatusFilterValues.Add(new OptionItem("InProgress", T("In progress", "У процесі")));
-        StatusFilterValues.Add(new OptionItem("Done", T("Done", "Виконано")));
+        StatusFilterValues =
+        [
+            new OptionItem("All", T("All statuses", "Усі статуси")),
+            new OptionItem("Planned", T("Planned", "Заплановано")),
+            new OptionItem("InProgress", T("In progress", "У процесі")),
+            new OptionItem("Done", T("Done", "Виконано"))
+        ];
 
-        SortValues.Clear();
-        SortValues.Add(new OptionItem("DueDate", DueDateText));
-        SortValues.Add(new OptionItem("Title", TitleText));
-        SortValues.Add(new OptionItem("Priority", PriorityFilterText));
-        SortValues.Add(new OptionItem("Status", StatusFilterText));
+        SortValues =
+        [
+            new OptionItem("DueDate", DueDateText),
+            new OptionItem("Title", TitleText),
+            new OptionItem("Priority", PriorityFilterText),
+            new OptionItem("Status", StatusFilterText)
+        ];
     }
 
     private void RefreshLocalizedText()
